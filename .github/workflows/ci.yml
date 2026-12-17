@@ -77,30 +77,19 @@ jobs:
           uname -m
           brew config | grep -E '^(HOMEBREW_VERSION|HOMEBREW_PREFIX|macOS):'
 
-      # `brew style` needs shellcheck, which pulls in Homebrew's newest
-      # python@3.x. On the Intel image its `brew link` fails on symlinks into
-      # /Library/Frameworks/Python.framework (e.g. /usr/local/bin/idle3.15)
-      # that appear during the build, so removing them beforehand does not
-      # help. Install shellcheck up front
-      # and, if linking a python@3.x dependency fails, link it with
-      # --overwrite and finish the install.
-      - name: Install shellcheck
-        run: |
-          set -euo pipefail
-          if ! brew install --formula shellcheck; then
-            for py in $(brew deps --formula shellcheck | grep -E '^python@3\.[0-9]+$' || true); do
-              if brew list --formula "$py" >/dev/null 2>&1; then
-                brew link --overwrite "$py"
-              fi
-            done
-            brew install --formula shellcheck
-          fi
-          shellcheck --version
-
       - name: Style and audit
         run: |
           set -euo pipefail
-          brew style wiresock/tap
+          # Styling the whole tap also lints shell code and workflows, which
+          # needs shellcheck. Homebrew has no Intel macOS bottles for it and
+          # building it from source pulls in python, sphinx-doc, ghc and
+          # pandoc, so on Intel style only the formula (RuboCop only). The
+          # full tap style check still runs on Apple Silicon.
+          if [ "$(uname -m)" = arm64 ]; then
+            brew style wiresock/tap
+          else
+            brew style "$(brew --repository wiresock/tap)/Formula/alighieri.rb"
+          fi
           brew audit --strict --online wiresock/tap/alighieri
           # The prefix differs between Apple Silicon and Intel.
           if grep -nE '/opt/homebrew|/usr/local' Formula/alighieri.rb; then
