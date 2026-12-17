@@ -77,6 +77,20 @@ jobs:
           uname -m
           brew config | grep -E '^(HOMEBREW_VERSION|HOMEBREW_PREFIX|macOS):'
 
+      # `brew style` installs shellcheck, which pulls in Homebrew's newest
+      # python@3.x. The Intel image also ships python.org's framework Python
+      # with symlinks in /usr/local/bin, so `brew link` stops at the first
+      # name both provide (e.g. idle3.15). Drop only those framework symlinks
+      # under the Homebrew prefix; nothing in this workflow uses them.
+      - name: Remove python.org framework symlinks from the Homebrew prefix
+        run: |
+          set -euo pipefail
+          prefix="$(brew --prefix)"
+          for dir in bin share/man/man1 lib/pkgconfig; do
+            [ -d "$prefix/$dir" ] || continue
+            find "$prefix/$dir" -maxdepth 1 -type l -lname '/Library/Frameworks/Python.framework/*' -print -delete
+          done
+
       - name: Style and audit
         run: |
           set -euo pipefail
