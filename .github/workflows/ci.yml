@@ -77,19 +77,25 @@ jobs:
           uname -m
           brew config | grep -E '^(HOMEBREW_VERSION|HOMEBREW_PREFIX|macOS):'
 
-      # `brew style` installs shellcheck, which pulls in Homebrew's newest
-      # python@3.x. The Intel image also ships python.org's framework Python
-      # with symlinks in /usr/local/bin, so `brew link` stops at the first
-      # name both provide (e.g. idle3.15). Drop only those framework symlinks
-      # under the Homebrew prefix; nothing in this workflow uses them.
-      - name: Remove python.org framework symlinks from the Homebrew prefix
+      # `brew style` needs shellcheck, which pulls in Homebrew's newest
+      # python@3.x. On the Intel image its `brew link` fails on symlinks into
+      # /Library/Frameworks/Python.framework (e.g. /usr/local/bin/idle3.15)
+      # that appear during the build, so removing them beforehand does not
+      # help. Install shellcheck up front
+      # and, if linking a python@3.x dependency fails, link it with
+      # --overwrite and finish the install.
+      - name: Install shellcheck
         run: |
           set -euo pipefail
-          prefix="$(brew --prefix)"
-          for dir in bin share/man/man1 lib/pkgconfig; do
-            [ -d "$prefix/$dir" ] || continue
-            find "$prefix/$dir" -maxdepth 1 -type l -lname '/Library/Frameworks/Python.framework/*' -print -delete
-          done
+          if ! brew install --formula shellcheck; then
+            for py in $(brew deps --formula shellcheck | grep -E '^python@3\.[0-9]+$' || true); do
+              if brew list --formula "$py" >/dev/null 2>&1; then
+                brew link --overwrite "$py"
+              fi
+            done
+            brew install --formula shellcheck
+          fi
+          shellcheck --version
 
       - name: Style and audit
         run: |
