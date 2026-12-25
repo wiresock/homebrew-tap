@@ -23,10 +23,10 @@ env:
   HOMEBREW_NO_ENV_HINTS: 1
   # livecheck's github_latest strategy uses the GitHub API.
   HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
-  EXPECTED_VERSION: "0.9.0"
-  EXPECTED_URL: https://github.com/wiresock/alighieri/archive/refs/tags/v0.9.0.tar.gz
-  EXPECTED_SHA256: 394797ae8a692176bae32e65ff63f75fe742c4d3e3dce9d1c30a3ed75fee520b
-  EXPECTED_COMMIT: eafa6685ac7a3a084a3aa10e02c4a0d765c4d4ee
+  EXPECTED_VERSION: "0.9.1"
+  EXPECTED_URL: https://github.com/wiresock/alighieri/archive/refs/tags/v0.9.1.tar.gz
+  EXPECTED_SHA256: 711b57f85dd11474df9f3c712f2cefc98ed60446d919c2a33c12baf1752de127
+  EXPECTED_COMMIT: 9ba7053b5f178eb68bb0490a09a575b292d171fe
   EXPECTED_RUSTLS: "0.23.46"
 
 jobs:
@@ -97,7 +97,7 @@ jobs:
             exit 1
           fi
 
-      - name: Formula metadata selects the v0.9.0 source
+      - name: Formula metadata selects the v0.9.1 source
         run: |
           set -euo pipefail
           brew info --json=v2 --formula wiresock/tap/alighieri >"$RUNNER_TEMP/info.json"
@@ -121,7 +121,7 @@ jobs:
               sys.exit(f"unexpected formula metadata: {bad}")
           PY
 
-      - name: Source archive is the released v0.9.0 tree
+      - name: Source archive is the released v0.9.1 tree
         run: |
           set -euo pipefail
           archive="$RUNNER_TEMP/alighieri-src.tar.gz"
