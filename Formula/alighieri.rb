@@ -1,8 +1,8 @@
 class Alighieri < Formula
   desc "Lightweight SOCKS5 proxy with Dante-inspired configuration"
   homepage "https://github.com/wiresock/alighieri"
-  url "https://github.com/wiresock/alighieri/archive/refs/tags/v0.9.0.tar.gz"
-  sha256 "394797ae8a692176bae32e65ff63f75fe742c4d3e3dce9d1c30a3ed75fee520b"
+  url "https://github.com/wiresock/alighieri/archive/refs/tags/v0.9.1.tar.gz"
+  sha256 "711b57f85dd11474df9f3c712f2cefc98ed60446d919c2a33c12baf1752de127"
   license "AGPL-3.0-or-later"
   head "https://github.com/wiresock/alighieri.git", branch: "main"
 
